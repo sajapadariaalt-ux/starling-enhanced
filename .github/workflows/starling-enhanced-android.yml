@@ -1,0 +1,124 @@
+name: Starling Enhanced Android
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starling-enhanced-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  apk:
+    name: Build ${{ matrix.name }} (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ARM32
+            abi: armeabi-v7a
+            target: armv7-linux-androideabi
+            artifact: starling-enhanced-arm32
+            output: starling-enhanced-arm32.apk
+          - name: ARM64
+            abi: arm64-v8a
+            target: aarch64-linux-android
+            artifact: starling-enhanced-arm64
+            output: starling-enhanced-arm64.apk
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install Android SDK, build-tools and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" > /dev/null
+
+      - name: Install Rust target and cargo-ndk
+        run: |
+          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target "${{ matrix.target }}"
+          cargo install cargo-ndk --version 3.5.4 --locked
+
+      - name: Restore Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: starling-enhanced-${{ matrix.abi }}
+
+      # Match the original ARM64 dynamic-library build path. ARM32 remains on its existing
+      # single-library build path until its native SDK support is implemented and tested.
+      - name: Stage the ARM64 game
+        if: matrix.abi == 'arm64-v8a'
+        run: |
+          staged=$(python3 tools/prebuilt_game.py stage "$RUNNER_TEMP/staging" --widen | tail -1)
+          rsync -a --delete --exclude .git --exclude target "$staged/" ./
+          test -s functions.json
+          test -s internals.json
+          test -s loops.json
+
+      - name: Prepare ARM64 dynamic game and Mod API libraries
+        if: matrix.abi == 'arm64-v8a'
+        run: python3 tools/android_native_sdk.py prepare
+
+      - name: Build APK
+        env:
+          ABI: ${{ matrix.abi }}
+          RUSTFLAGS: ${{ matrix.abi == 'arm64-v8a' && '-C prefer-dynamic' || '' }}
+          SUNRISE_ANDROID_KEY_ALIAS: horizon-debug
+        run: |
+          mkdir -p target/android target/starling-enhanced-logs
+          set -o pipefail
+          python3 packaging/android/build_apk.py --abi "$ABI" --profile quick 2>&1 | tee "target/starling-enhanced-logs/build-${ABI}.log"
+          source_apk="target/android/starling-0.9.3-${ABI}.apk"
+          test -s "$source_apk"
+          cp "$source_apk" "target/android/${{ matrix.output }}"
+
+      - name: Verify APK ABI and package identity
+        run: |
+          apk="target/android/${{ matrix.output }}"
+          test -s "$apk"
+          unzip -l "$apk" | tee "target/starling-enhanced-logs/contents-${{ matrix.abi }}.txt"
+          unzip -l "$apk" | grep -F "lib/${{ matrix.abi }}/libsunrise_android.so"
+          if [ "${{ matrix.abi }}" = "armeabi-v7a" ]; then
+            ! unzip -l "$apk" | grep -F "lib/arm64-v8a/"
+          else
+            ! unzip -l "$apk" | grep -F "lib/armeabi-v7a/"
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | tee "target/starling-enhanced-logs/badging-${{ matrix.abi }}.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "package: name='io.github.starlingenhanced'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep -F "application-label:'Starling Enhanced'"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: target/android/${{ matrix.output }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve build logs and verification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: starling-enhanced-logs-${{ matrix.abi }}
+          path: target/starling-enhanced-logs/
+          if-no-files-found: ignore
+          retention-days: 30
