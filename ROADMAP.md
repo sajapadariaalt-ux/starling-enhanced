@@ -901,3 +901,15 @@ More: [https://playsunrise.net/docs/performance](https://playsunrise.net/docs/pe
 - **A blocky, Minecraft-like launcher** (launcher@0.2.0): The launcher got a new blocky look in Sunrise's purple, in dark and light. [#1269](https://github.com/horizon-rust/horizon/issues/1269) · [docs/design-system.md](docs/design-system.md)
 - **Dynamic lights** (v2026.10.22): An optional extra: torches you hold, drop or set on fire light up what is around them. [#1162](https://github.com/horizon-rust/horizon/issues/1162)
 - **Host a server from the launcher** (launcher-v0.15.0): The launcher's Servers page creates, starts, backs up and updates a Sunrise server with buttons, and invites friends. [#1026](https://github.com/horizon-rust/horizon/issues/1026) · [docs/hosting.md](docs/hosting.md)
+
+
+## Starling Enhanced roadmap (2026-12)
+
+- Stage 2: ARM32 architecture diagnostics and ABI contract.
+- Stage 3: ARM32 mod compiler front-end, SDK project template, package validation, and curated catalog contract.
+- Stage 4: shader creation and runtime compatibility improvements.
+- Stage 5: ARM64 native mod loading and compatibility fixes.
+- Stage 6: complete launcher identity redesign and final APK builds.
+
+APK compilation is intentionally deferred to Stage 6. Stage 3's `check`/`build` commands are opt-in native-mod
+toolchain operations and have not been run as part of this source-package preparation.

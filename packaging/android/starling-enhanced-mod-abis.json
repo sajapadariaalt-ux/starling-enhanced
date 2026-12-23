@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "project": "Starling Enhanced",
+  "purpose": "Architecture contract for the planned Starling Enhanced ARM32 native-mod toolchain.",
+  "targets": {
+    "armeabi-v7a": {"rust_target": "armv7-linux-androideabi", "ndk_triple": "armv7a-linux-androideabi", "elf_class": 32, "elf_machine": 40, "min_android_api": 26, "status": "planned"},
+    "arm64-v8a": {"rust_target": "aarch64-linux-android", "ndk_triple": "aarch64-linux-android", "elf_class": 64, "elf_machine": 183, "min_android_api": 26, "status": "existing-reference"}
+  },
+  "policy": {"never_load_cross_abi_libraries": true, "arm64_binaries_are_not_arm32_compatible": true, "unknown_elf_architecture": "reject", "shader_payloads_are_not_native_elf": true}
+}

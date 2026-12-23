@@ -150,3 +150,8 @@ Third-party credits and licenses: [Third-party notices](THIRD_PARTY_NOTICES.md).
 Starling, the Android port, by JuanLuci ([@JuanLuci](https://github.com/JuanLuci)), co-founded with Vasysik ([@Vasysik](https://github.com/Vasysik)). Sunrise is made by [the Sunrise contributors](https://github.com/sunrise-org/sunrise), on Horizon by [Ludovic Marie](https://lu4ovic.com) ([@ludovic111](https://github.com/ludovic111)).
 
 Tested on a POCO F6 Pro (Snapdragon 8 Gen 2, Adreno 740, 12 GB of RAM, Android 16). It has also run on a Tecno Pova 7, on Mali-G57 and Mali-G68 GPUs, on a Redmi Note 8 (Mali-G52) and on many others.
+
+
+## Starling Enhanced ARM32 mod development
+
+The ARM32 mod compiler front-end and curated catalog contract are documented in [`docs/starling-enhanced-stage-3.md`](docs/starling-enhanced-stage-3.md). The tool is `python3 tools/starling_modc.py --help`. APK compilation remains scheduled for Stage 6.

@@ -1,0 +1,1 @@
+# Starling Enhanced — Etapas 3 + 3.1\n\nConsulte `docs/starling-enhanced-stage-3-1.md` para escopo, comandos, integração e limitações.\n

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "catalog_id": "starling-enhanced-arm32",
+  "display_name": "Starling Enhanced ARM32 Mods",
+  "target_abi": "armeabi-v7a",
+  "rust_target": "armv7-linux-androideabi",
+  "channels": {
+    "official": {
+      "enabled": true,
+      "description": "Mods explicitly published by the Starling Enhanced maintainers."
+    },
+    "community": {
+      "enabled": false,
+      "description": "Community submissions; disabled until signature, review and compatibility checks are implemented."
+    }
+  },
+  "publication_policy": {
+    "official_requires_maintainer_approval": true,
+    "community_requires_review": true,
+    "require_mod_package_sha256": true,
+    "require_exact_game_build_pin": true,
+    "require_arm32_build": true,
+    "require_device_test_record": true,
+    "reject_arm64_only_dependencies": true
+  },
+  "mods": []
+}
